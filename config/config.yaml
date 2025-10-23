@@ -1,0 +1,20 @@
+# General
+results_dir: "/home/ubuntu/results"
+
+# Target protein
+target: "Trop2"
+
+# RFdiffusion parameters
+rfdiffusion:
+  inference.num_designs: 2
+  contigmap.contigs: "[A32-268/0 10-20]"
+  ppi.hotspot_res: "A237,A238,A239,A240,A241,A242,A243,A244,A245,A246,A247,A248,A249,A250,A251,A252"
+  denoiser.noise_scale_ca: 0
+  denoiser.noise_scale_frame: 0
+
+# ProteinMPNN parameters
+proteinmpnn:
+  num_seq_per_struct: 3
+  sampling_temp: 0.1
+
+

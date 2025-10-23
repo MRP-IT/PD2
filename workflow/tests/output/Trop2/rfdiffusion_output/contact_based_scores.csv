@@ -1,0 +1,4 @@
+pdb,contacted_peptide_residues,keep
+output_2.pdb,3,True
+output_1.pdb,4,True
+output_3.pdb,3,True

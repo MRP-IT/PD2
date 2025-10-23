@@ -1,0 +1,73 @@
+# Configuration
+configfile: "config/config.yaml"
+
+# Define the final target rule
+rule all:
+    input:
+        f"{config['results_dir']}/{config['target']}/filtering_completed.txt"
+
+# RFdiffusion step
+rule RFdiffusion:
+    input:  
+        f"resources/targets/{config['target']}.pdb"
+    output:
+        f"{config['results_dir']}/{config['target']}/rfdiffusion_completed.txt"
+    params:
+        results_dir=config["results_dir"],
+        contigs=config["rfdiffusion"]["contigmap.contigs"],
+        hotspot_residues=config["rfdiffusion"]["ppi.hotspot_res"],
+        num_designs=config["rfdiffusion"]["inference.num_designs"],
+        noise_scale_ca=config["rfdiffusion"]["denoiser.noise_scale_ca"],
+        noise_scale_frame=config["rfdiffusion"]["denoiser.noise_scale_frame"]
+    script:
+        "scripts/exec_rfdiffusion.py"
+
+# ProteinMPNN step
+rule ProteinMPNN:
+    input:
+        f"{config['results_dir']}/{config['target']}/rfdiffusion_completed.txt"
+    output:
+        f"{config['results_dir']}/{config['target']}/proteinmpnn_completed.txt"
+    params:
+        results_dir=config["results_dir"],
+        num_seq_per_struct=config["proteinmpnn"]["num_seq_per_struct"],
+        sampling_temperature=config["proteinmpnn"]["sampling_temp"],
+    script:
+        "scripts/exec_proteinmpnn.py"
+
+# Chai-1 step
+rule Chai1:
+    input:
+        f"{config['results_dir']}/{config['target']}/proteinmpnn_completed.txt"
+    output:
+        f"{config['results_dir']}/{config['target']}/chai1_completed.txt"
+    params:
+        results_dir=config["results_dir"]
+    script:
+        "scripts/exec_chai1.py"
+
+
+# CompareComplexes step
+rule CompareComplexes:
+    input:
+        f"{config['results_dir']}/{config['target']}/chai1_completed.txt"
+    output:
+        f"{config['results_dir']}/{config['target']}/comparecomplexes_completed.txt"
+    params:
+        results_dir=config["results_dir"],
+        num_of_rfdiffusion_designs=config["rfdiffusion"]["inference.num_designs"]
+    script:
+        "scripts/exec_comparecomplexes.py"
+
+
+
+# CompareComplexes step
+rule Filtering:
+    input:
+        f"{config['results_dir']}/{config['target']}/comparecomplexes_completed.txt"
+    output:
+        f"{config['results_dir']}/{config['target']}/filtering_completed.txt"
+    params:
+        results_dir=config["results_dir"],
+    script:
+        "scripts/exec_filter.py"
